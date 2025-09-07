@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generative AI Game Creation</title>
+    <!-- Phaser Library -->
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .container {
+            background: #fff;
+            padding: 20px 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #4a90e2;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        #game-prompt {
+            flex-grow: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        #generate-btn {
+            padding: 12px 24px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+
+        #generate-btn:hover {
+            background-color: #357bd9;
+        }
+
+        .output-container {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .output-container h2 {
+            color: #555;
+            border-bottom: 2px solid #4a90e2;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        pre {
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        #game-container {
+            margin-top: 20px;
+            border: 2px solid #333;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Generative AI for Game Creation</h1>
+        <p>Enter a few keywords to generate a playable game prototype.</p>
+
+        <div class="input-container">
+            <input type="text" id="game-prompt" placeholder="e.g., sci-fi space shooter, horror forest">
+            <button id="generate-btn">Generate Game</button>
+        </div>
+        
+        <div class="output-container">
+            <h2>Game Concept:</h2>
+            <pre id="concept-output">Your game concept will appear here...</pre>
+
+            <h2>Generated Game:</h2>
+            <div id="game-container"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('generate-btn').addEventListener('click', async () => {
+            const prompt = document.getElementById('game-prompt').value;
+            if (!prompt) {
+                alert('Please enter a prompt!');
+                return;
+            }
+
+            const button = document.getElementById('generate-btn');
+            button.innerText = 'Generating...';
+            button.disabled = true;
+
+            const conceptOutput = document.getElementById('concept-output');
+            const gameContainer = document.getElementById('game-container');
+            
+            conceptOutput.innerText = 'Generating game concept...';
+            gameContainer.innerHTML = '';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/generate_game', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    conceptOutput.innerText = data.game_concept;
+
+                    // Dynamically load the generated game logic script
+                    const script = document.createElement('script');
+                    script.src = 'generated_files/' + data.game_logic_path;
+                    document.head.appendChild(script);
+
+                } else {
+                    conceptOutput.innerText = 'Error: ' + data.error;
+                    alert('Error: ' + data.error);
+                }
+            } catch (e) {
+                conceptOutput.innerText = 'Failed to connect to the server.';
+                alert('Failed to connect to the server. Is the Flask app running?');
+            } finally {
+                button.innerText = 'Generate Game';
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

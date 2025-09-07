@@ -1,0 +1,10 @@
+# Python virtual environment
+game-env/
+
+# Dynamically generated files
+generated_asset_*.png
+game_logic_*.js
+
+# PyTorch cache
+__pycache__/
+*.pyc
